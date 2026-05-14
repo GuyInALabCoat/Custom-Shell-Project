@@ -145,7 +145,7 @@ process_status FCFS(PCB *pcb, int *errCode) {
 	
 	while (pcb->programIndex < pcb->start + pcb->length) {
 			
-		*errCode = parseCommands(getProgramLine(pcb->programIndex));		
+		*errCode = parseCommands(getProgramLine(pcb->programIndex), 0);		
 		pcb->programIndex++;	
 	}
 	return PROCESS_TERMINATED;
@@ -158,7 +158,7 @@ process_status RR(PCB *pcb, int *errCode) {
 		
 		if (pcb->programIndex < pcb->start + pcb->length) {
 			
-			*errCode = parseCommands(getProgramLine(pcb->programIndex));
+			*errCode = parseCommands(getProgramLine(pcb->programIndex), 0);
 			
 			pcb->programIndex++;
 		
@@ -176,7 +176,7 @@ process_status AGING(PCB *pcb, int *errCode) {
 	// Executes 1 line from the process
 	if (pcb->programIndex < pcb->start + pcb->length) {
 		
-		*errCode = parseCommands(getProgramLine(pcb->programIndex));
+		*errCode = parseCommands(getProgramLine(pcb->programIndex), 0);
 		
 		pcb->programIndex++;
 	}

@@ -249,39 +249,46 @@ int interpreter(char *command_args[], int args_size) {
 }
 
 //////* 1.2.4 One-liners *///////////////////////////////////////////////////
-        /* Implemented One-liners using pointers to recursively parse input array
+        /* Implemented One-liners using pointers to recursively parse input array. User input will not exceed 1000 characters
         */
-int parseCommands(char input[]) {
+int parseCommands(char input[], int error_code) {
 
     char *ptr = input;
     
     // Base case: no command is entered
-    if (*ptr == '\0' || *ptr == '\n') return 0;
+    if (*ptr == '\0' || *ptr == '\n') return error_code;
 
-    char tmp[200], *words[100];
-    int arguments = 0;
-    int wordlen = 0;
-    int errorCode;
+    char tmp[1001];		// tmp contains characters from a single word
+    char *arguments[500] = {NULL};	// contains the words in a single command
+    int argument_counter = 0;	
+    int argument_length = 0;
     int incompleteCommand = 1;
     
-    while (*ptr != '\n' && *ptr != '\0' && *ptr == ' ') ptr++; //skip leading whitespace
     
 // Loop pointer over input until command is complete or line terminator is reached
     while (*ptr != '\n' && *ptr != '\0' && incompleteCommand) {
     
         switch(*ptr) {
             
-            /* When the pointer reaches whitespace, a word is complete
-                -Append a string terminator to the array holding word characters
-                 and add that word to the array holding currently seen words.
-                -Move the pointer forward and reset wordlength for the next word
-            */
             case ' ':
-                tmp[wordlen] = '\0';
-                words[arguments] = strdup(tmp);
-                arguments++;
+            
+				// If not terminating an argument, skip this additional 
+				// whitespace and continue from the while loop
+				if (argument_length == 0) {
+					ptr++;
+					continue;
+				}
+				
+				/*	Else, when reaching whitespace, a word is complete
+				 * 		- Append a string terminator to the argument and
+				 * 		  add it to the array holding current arguments
+				 * 		- Move the pointer forward and reset 
+				*/
+                tmp[argument_length] = '\0';
+                arguments[argument_counter] = strdup(tmp);
+                argument_counter++;
                 ptr++;
-                wordlen = 0;
+                argument_length = 0;
                 break;
                 
             /* When a semi-colon is reached, a command is complete.
@@ -298,32 +305,38 @@ int parseCommands(char input[]) {
                and move pointers forward to receive next characters
             */
             default:
-                tmp[wordlen] = *ptr;
-                wordlen++;
+                tmp[argument_length] = *ptr;
+                argument_length++;
                 ptr++;
                 break;
         }     
     }
     
     // When at the end of a command, append a string terminator to last word
-    // and append NULL to the arguments array
-    if (wordlen > 0) {
+    if (argument_length > 0) {
         
-        tmp[wordlen] = '\0';
-        words[arguments] = strdup(tmp);
-        arguments++;
-        words[arguments] = NULL;
+        tmp[argument_length] = '\0';
+        arguments[argument_counter] = strdup(tmp);
+        argument_counter++;
         
     }
     
-    // Evaluate command and recursively evaluate the remainder of the input string
-    errorCode = interpreter(words, arguments);
+    // If not an empty command
+    if (argument_counter != 0) {
     
-    for (int i = 0; i < arguments; i++) {
-		free(words[i]);
+		// Evaluate command and update error code flag if it returns an error
+		int code = interpreter(arguments, argument_counter);
+    
+		if (code != 0) {
+			error_code = code;
+		}
+    
+		// After execution, free memory assigned to argument strings
+		for (int i = 0; i < argument_counter; i++) {
+			free(arguments[i]);
+		}
 	}
     
-    parseCommands(ptr);
-    return errorCode;
+    return parseCommands(ptr, error_code);
    
 }

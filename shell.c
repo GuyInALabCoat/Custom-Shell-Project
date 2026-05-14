@@ -59,7 +59,7 @@ int main(int argc, char *argv[]) {
 // Helper function to handle input in interactive mode and batch mode
 void handleUserInput(int errorCode, char *userInput) {
 	
-    errorCode = parseCommands(userInput);
+    errorCode = parseCommands(userInput, 0);
     if (errorCode == -1) exit(99);	// ignore all other errors
     
     
